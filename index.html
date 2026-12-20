@@ -194,7 +194,6 @@
           <ul class="text-sm text-slate-700 space-y-1.5">
             <li>✅ 큐브 구조 및 회전 원리 완벽 이해</li>
             <li>✅ 공간지각력 향상 + 메타인지적 학습법</li>
-            <li>✅ 추천 큐브: MoYu RS3M 2020 / RS3M V5</li>
           </ul>
         </div>
         <div class="rounded-3xl border-2 border-amber-300 bg-amber-50/60 p-6 sm:p-7">
@@ -209,7 +208,6 @@
           <ul class="text-sm text-slate-700 space-y-1.5">
             <li>✅ 총 151개 공식 중 핵심 20개만으로 CFOP 완성</li>
             <li>✅ 이후 11~30회차에서 Full PLL·Full OLL 확장 가능</li>
-            <li>✅ 추천 큐브: RS3M V5 / GAN V100 / WeiLong 시리즈</li>
           </ul>
         </div>
       </div>
@@ -542,10 +540,10 @@
     const CFOP_PHASES = {
       1: {
         steps: [
-          { stage: "1단계 · Cross", title: "흰색 십자가", badge: "원리 이해", desc: "외우지 않고 원리를 이해해 빠르고 효율적으로 맞추기" },
-          { stage: "2단계 · F2L", title: "1·2층 동시 맞추기", badge: "82개 중 4개", desc: "핵심 4개 공식만 배워 나머지 케이스를 스스로 유도" },
-          { stage: "3단계 · OLL", title: "노란면 맞추기", badge: "57개 중 10개", desc: "필수 10개(2-Look)만으로 노란 윗면을 안정적으로 완성" },
-          { stage: "4단계 · PLL", title: "3층 마무리", badge: "21개 중 6개", desc: "핵심 6개(2-Look) 공식으로 3층 전체 정렬 완료" }
+          { stage: "1단계 · Cross", icon: "cross", title: "흰색 십자가", badge: "원리 이해", desc: "외우지 않고 원리를 이해해 빠르고 효율적으로 맞추기" },
+          { stage: "2단계 · F2L", icon: "f2l", title: "1·2층 동시 맞추기", badge: "82개 중 4개", desc: "핵심 4개 공식만 배워 나머지 케이스를 스스로 유도" },
+          { stage: "3단계 · OLL", icon: "oll", title: "노란면 맞추기", badge: "57개 중 10개", desc: "필수 10개(2-Look)만으로 노란 윗면을 안정적으로 완성" },
+          { stage: "4단계 · PLL", icon: "pll", title: "3층 마무리", badge: "21개 중 6개", desc: "핵심 6개(2-Look) 공식으로 3층 전체 정렬 완료" }
         ],
         note: "첫 10회 수업에서는 총 151개 공식 중 필수 20개 공식만 익혀도 스스로 CFOP 전체를 돌릴 수 있도록 설계되어 있습니다."
       },
@@ -602,14 +600,43 @@
       }
     ];
 
+    function cubeStageSvg(stage) {
+      const W = "#FFFFFF", Y = "#FACC15", G = "#22C55E", R = "#EF4444", GR = "#CBD5E1";
+      const pt = (x, y, z) => `${(50 + (x - y) * 13).toFixed(1)},${(50 + (x + y) * 7.5 - z * 15).toFixed(1)}`;
+      const poly = (pts, fill) => `<polygon points="${pts.join(" ")}" fill="${fill}" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>`;
+      let out = "";
+      for (let x = 0; x < 3; x++) {
+        for (let y = 0; y < 3; y++) {
+          const col = stage === "cross" ? ((x === 1 || y === 1) ? W : GR) : (stage === "f2l" ? ((x === 1 && y === 1) ? Y : GR) : Y);
+          out += poly([pt(x,y,3), pt(x+1,y,3), pt(x+1,y+1,3), pt(x,y+1,3)], col);
+        }
+      }
+      for (let x = 0; x < 3; x++) {
+        for (let z = 0; z < 3; z++) {
+          const col = stage === "cross" ? ((x === 1 && z >= 1) ? G : GR) : ((stage === "f2l" || stage === "oll") ? (z < 2 ? G : GR) : G);
+          out += poly([pt(x,3,z), pt(x+1,3,z), pt(x+1,3,z+1), pt(x,3,z+1)], col);
+        }
+      }
+      for (let y = 0; y < 3; y++) {
+        for (let z = 0; z < 3; z++) {
+          const col = stage === "cross" ? ((y === 1 && z >= 1) ? R : GR) : ((stage === "f2l" || stage === "oll") ? (z < 2 ? R : GR) : R);
+          out += poly([pt(3,y,z), pt(3,y+1,z), pt(3,y+1,z+1), pt(3,y,z+1)], col);
+        }
+      }
+      return `<svg viewBox="0 0 100 100" class="w-10 h-10 shrink-0" aria-hidden="true">${out}</svg>`;
+    }
+
     function renderCfop(phase) {
       const data = CFOP_PHASES[phase];
       const container = document.getElementById("cfopContent");
       container.innerHTML = data.steps.map(s => `
         <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-500">${s.stage}</span>
-            <span class="text-[11px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${s.badge}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              ${s.icon ? cubeStageSvg(s.icon) : ""}
+              <span class="text-xs font-bold text-slate-500">${s.stage}</span>
+            </div>
+            <span class="text-[11px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full shrink-0">${s.badge}</span>
           </div>
           <div class="text-base font-black text-[#12264f]">${s.title}</div>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.desc}</p>
@@ -648,7 +675,25 @@
             네이버 최저가 보기 ↗
           </a>
         </div>
-      `).join("");
+      `).join("") + `
+        <div class="rounded-3xl border-2 border-amber-300 bg-amber-50/60 p-6 shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">수강생 혜택</span>
+              <span class="text-xs font-extrabold text-amber-800">1:1 맞춤</span>
+            </div>
+            <h3 class="text-lg font-black text-[#12264f]">선생님의 프리미엄 큐브 세팅 &amp; 윤활 서비스</h3>
+            <div class="text-xl font-black text-amber-700 mt-1">수강 시 무료 제공</div>
+            <p class="text-sm text-slate-700 leading-relaxed mt-2.5">
+              큐브별·학생별 손힘과 회전 스타일에 따라 세팅과 윤활이 달라지기 때문에, 레슨을 수강하시면 <strong>무료로 맞춤 윤활·세팅 서비스</strong>를 제공합니다.
+            </p>
+          </div>
+          <a href="#consult"
+             class="block w-full text-center bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-sm py-2.5 rounded-xl transition">
+            상담 시 함께 문의하기 ↓
+          </a>
+        </div>
+      `;
 
       document.querySelectorAll(".cube-filter").forEach(btn => {
         const active = btn.dataset.filter === filter;
