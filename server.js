@@ -9,7 +9,14 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
+const FAVICON_PATH = path.join(__dirname, 'public', 'assets', 'aistudio', '______________________bf929b43.png');
+
 app.use('/images', express.static(path.join(__dirname, 'images'), { dotfiles: 'ignore' }));
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { dotfiles: 'ignore' }));
+
+app.get('/favicon.ico', (_req, res) => {
+  res.type('image/png').sendFile(FAVICON_PATH);
+});
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
