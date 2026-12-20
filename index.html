@@ -339,7 +339,7 @@
           <iframe
             id="ytMainIframe"
             class="absolute inset-0 w-full h-full"
-            src="https://www.youtube.com/embed/OXEaosPWoZA?autoplay=1&mute=1&loop=1&playlist=OXEaosPWoZA&playsinline=1&rel=0"
+            data-src="https://www.youtube.com/embed/OXEaosPWoZA?autoplay=1&mute=1&loop=1&playlist=OXEaosPWoZA&playsinline=1&rel=0"
             title="큐브 고먐미 유튜브 대표 영상"
             frameborder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -889,6 +889,31 @@
         setMobileMenu(false);
       }
     });
+
+    // YouTube autoplay on scroll into view (once)
+    const ytIframe = document.getElementById("ytMainIframe");
+    if (ytIframe && ytIframe.dataset.src) {
+      const loadYouTube = () => {
+        if (!ytIframe.getAttribute("src")) {
+          ytIframe.setAttribute("src", ytIframe.dataset.src);
+        }
+      };
+      if ("IntersectionObserver" in window) {
+        const ytObserver = new IntersectionObserver((entries, observer) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              loadYouTube();
+              observer.unobserve(entry.target);
+              observer.disconnect();
+              break;
+            }
+          }
+        }, { threshold: 0.05 });
+        ytObserver.observe(ytIframe.parentElement || ytIframe);
+      } else {
+        loadYouTube();
+      }
+    }
 
     // Init
     renderCfop(1);
