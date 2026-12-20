@@ -71,13 +71,13 @@
 <body class="antialiased selection:bg-yellow-300 selection:text-slate-900">
 
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-2.5 shrink-0">
-        <img src="images/profile_capybara.png" alt="큐브고먐미" class="w-9 h-9 rounded-full object-cover border-2 border-amber-300 shadow-sm" />
-        <div class="leading-tight">
-          <div class="text-sm sm:text-base font-extrabold text-[#16336d]">교육전문가 큐브교실</div>
-          <div class="text-[11px] font-semibold text-slate-500">중등 정교사 · @큐브고먐미</div>
+  <header id="siteHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <img src="images/profile_capybara.png" alt="큐브고먐미" class="w-9 h-9 rounded-full object-cover border-2 border-amber-300 shadow-sm shrink-0" />
+        <div class="leading-tight whitespace-nowrap">
+          <div class="text-[13px] sm:text-base font-extrabold text-[#16336d]">교육전문가 큐브교실</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">중등 정교사 · @큐브고먐미</div>
         </div>
       </a>
       <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600">
@@ -88,11 +88,39 @@
         <a href="#cubes" class="hover:text-[#16336d] transition">큐브 추천</a>
         <a href="#consult" class="hover:text-[#16336d] transition">상담 신청</a>
       </nav>
-      <a href="https://open.kakao.com/me/mmkmmkml" target="_blank" rel="noopener noreferrer"
-         class="btn-kakao shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
-        카톡 1:1 문의
-      </a>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="https://open.kakao.com/me/mmkmmkml" target="_blank" rel="noopener noreferrer"
+           class="btn-kakao shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
+          카톡 1:1 문의
+        </a>
+        <button type="button" id="mobileMenuBtn"
+                aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobileMenu"
+                class="md:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-[#16336d] hover:bg-slate-100 active:bg-slate-200/80 transition focus:outline-none">
+          <svg id="menuIconOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6.5" x2="20" y2="6.5" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17.5" x2="20" y2="17.5" />
+          </svg>
+          <svg id="menuIconClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
     </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <nav id="mobileMenu" aria-label="모바일 내비게이션"
+         class="md:hidden absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-lg overflow-hidden max-h-0 opacity-0 pointer-events-none transition-all duration-200 ease-out">
+      <div class="px-4 py-2 flex flex-col divide-y divide-slate-100 text-sm font-bold text-slate-700">
+        <a href="#curriculum" class="mobile-menu-link py-3 px-2 rounded-lg hover:bg-slate-50 hover:text-[#16336d] transition">커리큘럼</a>
+        <a href="#system" class="mobile-menu-link py-3 px-2 rounded-lg hover:bg-slate-50 hover:text-[#16336d] transition">수업 시스템</a>
+        <a href="#youtube" class="mobile-menu-link py-3 px-2 rounded-lg hover:bg-slate-50 hover:text-[#16336d] transition">유튜브</a>
+        <a href="#setup" class="mobile-menu-link py-3 px-2 rounded-lg hover:bg-slate-50 hover:text-[#16336d] transition">수업 환경</a>
+        <a href="#cubes" class="mobile-menu-link py-3 px-2 rounded-lg hover:bg-slate-50 hover:text-[#16336d] transition">큐브 추천</a>
+        <a href="#consult" class="mobile-menu-link py-3 px-2 rounded-lg hover:bg-slate-50 hover:text-[#16336d] transition">상담 신청</a>
+      </div>
+    </nav>
   </header>
 
   <!-- Hero Section -->
@@ -815,6 +843,50 @@
       if (e.target === modal) {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
+      }
+    });
+
+    // Mobile menu
+    const siteHeader = document.getElementById("siteHeader");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const menuIconOpen = document.getElementById("menuIconOpen");
+    const menuIconClose = document.getElementById("menuIconClose");
+    let isMobileMenuOpen = false;
+
+    function setMobileMenu(open) {
+      isMobileMenuOpen = open;
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      mobileMenuBtn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+      menuIconOpen.classList.toggle("hidden", open);
+      menuIconClose.classList.toggle("hidden", !open);
+      mobileMenu.classList.toggle("max-h-0", !open);
+      mobileMenu.classList.toggle("opacity-0", !open);
+      mobileMenu.classList.toggle("pointer-events-none", !open);
+      mobileMenu.classList.toggle("max-h-96", open);
+      mobileMenu.classList.toggle("opacity-100", open);
+      mobileMenu.classList.toggle("pointer-events-auto", open);
+    }
+
+    mobileMenuBtn.addEventListener("click", () => {
+      setMobileMenu(!isMobileMenuOpen);
+    });
+    document.querySelectorAll(".mobile-menu-link").forEach(link => {
+      link.addEventListener("click", () => setMobileMenu(false));
+    });
+    document.addEventListener("click", (e) => {
+      if (isMobileMenuOpen && !siteHeader.contains(e.target)) {
+        setMobileMenu(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isMobileMenuOpen) {
+        setMobileMenu(false);
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 768 && isMobileMenuOpen) {
+        setMobileMenu(false);
       }
     });
 
